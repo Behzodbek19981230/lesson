@@ -1,61 +1,81 @@
+# Workflow haqida qisqacha nom
 name: Frontend CI/CD
 
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
 
+# Workflow ichidagi ishlar to‘plami
 jobs:
+  # Frontendni tekshirish va build qilish job'i
   build:
+    # Job GitHub'ning Ubuntu runnerida ishlaydi
     runs-on: ubuntu-latest
 
+    # Bu job ichidagi barcha shell buyruqlari frontend papkasida bajariladi
     defaults:
       run:
         working-directory: frontend
 
+    # Ketma-ket bajariladigan bosqichlar
     steps:
+      # Loyihaning so‘nggi kodini GitHub runneriga yuklaydi
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Node.js muhitini o‘rnatadi
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
+          # Node.js 20-versiyasidan foydalanadi
           node-version: 20
+          # npm paketlarini tezkor qayta yuklash uchun cache yoqadi
           cache: npm
+          # package-lock.json joylashgan yo‘l
           cache-dependency-path: frontend/package-lock.json
 
+      # package-lock.json asosida npm paketlarini o‘rnatadi
       - name: Install dependencies
         run: npm ci
 
+      # ESLint yordamida koddagi xatolar va uslub muammolarini tekshiradi
       - name: Run lint
         run: npm run lint
 
+      # Frontendni production uchun dist papkasiga yig‘adi
       - name: Build project
         run: npm run build
 
+      # GitHub Pages sozlamalarini tayyorlaydi
       - name: Setup Pages
+        # Faqat main branchga push bo‘lganda bajariladi
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
 
+      # Build natijasi — frontend/dist — deploy uchun artifactga yuklanadi
       - name: Upload Pages artifact
+        # Faqat main branchga push bo‘lganda bajariladi
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
+          # Build fayllari joylashgan papka
           path: frontend/dist
 
+  # Yuklangan artifactni GitHub Pages’ga joylashtiradigan job
   deploy:
+    # Faqat main branchga push bo‘lganda deploy amalga oshiriladi
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # deploy jobi build jobi muvaffaqiyatli tugagandan keyin ishga tushadi
     needs: build
+    # Deploy ham Ubuntu runnerida bajariladi
     runs-on: ubuntu-latest
 
+    # Deploy qilinadigan muhiting nomi va chiqish sahifa manzili
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
+    # Deploy jobining bosqichlari
     steps:
+      # Artifactni GitHub Pages serveriga joylashtiradi
       - name: Deploy to GitHub Pages
+        # deployment natijasidagi page_urlni olish uchun ID
         id: deployment
         uses: actions/deploy-pages@v4
