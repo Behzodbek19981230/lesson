@@ -1,6 +1,13 @@
 # Workflow haqida qisqacha nom
 name: Frontend CI/CD
 
+# Workflow qachon ishga tushishini belgilaydi
+on:
+  # main branchga kod push qilinganda
+  push:
+    branches:
+      - main
+
 
 # Workflow ichidagi ishlar to‘plami
 jobs:
