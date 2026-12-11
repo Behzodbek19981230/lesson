@@ -52,6 +52,9 @@ jobs:
   deploy:
     # Deploy ham Ubuntu runnerida bajariladi
     runs-on: ubuntu-latest
+
+    # Deploy jobining build jobidan keyin bajarilishini belgilaydi
+    needs: build
     # Deploy jobining bosqichlari
     steps:
       # Artifactni GitHub Pages serveriga joylashtiradi
